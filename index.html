@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CraveAdda — Pre-Order &amp; Token System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF3E4;
+    --paper-dark:#F0E4C8;
+    --ink:#2A2019;
+    --ink-soft:#5b5044;
+    --mustard:#E3A027;
+    --mustard-dark:#c98916;
+    --brick:#A8391F;
+    --brick-dark:#8a2e19;
+    --steel:#71827C;
+    --steel-dark:#566360;
+    --leaf:#3f7a48;
+    --leaf-dark:#31602f;
+    --line:#d9c9a3;
+    --shadow: 0 6px 0 rgba(42,32,25,0.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 1px 1px, rgba(42,32,25,0.05) 1px, transparent 0) 0 0/16px 16px,
+      var(--paper);
+    color:var(--ink);
+    font-family:'Inter', system-ui, sans-serif;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{
+    font-family:'Bitter', Georgia, serif;
+    letter-spacing:-0.01em;
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+
+  /* ---------- Top sign ---------- */
+  .topsign{
+    background: linear-gradient(180deg, var(--mustard), var(--mustard-dark));
+    border-bottom:4px solid var(--ink);
+    padding:14px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    position:sticky; top:0; z-index:50;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    color:var(--ink);
+  }
+  .brand .badge{
+    width:40px;height:40px;border-radius:50%;
+    background:var(--paper);
+    border:3px solid var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Bitter',serif; font-weight:800; font-size:18px;
+  }
+  .brand h1{ font-size:20px; margin:0; }
+  .brand span{ font-size:11px; text-transform:uppercase; letter-spacing:0.14em; opacity:0.75; }
+  .brand .cafe-tag{ font-size:10.5px; font-weight:700; letter-spacing:0.05em; color:var(--brick-dark); margin-top:2px; }
+  .topsign .actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .role-pill{
+    background:var(--ink); color:var(--paper);
+    padding:5px 12px; border-radius:999px;
+    font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em;
+  }
+  .btn{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:13.5px;
+    padding:8px 14px; border-radius:8px; border:2px solid var(--ink);
+    background:var(--paper); color:var(--ink); cursor:pointer;
+    box-shadow: var(--shadow);
+    transition: transform .08s ease;
+  }
+  .btn:active{ transform: translateY(3px); box-shadow:none; }
+  .btn.small{ padding:6px 10px; font-size:12px; }
+  .btn.ghost{ background:transparent; }
+  .btn.primary{ background:var(--brick); color:var(--paper); border-color:var(--brick-dark); }
+  .btn.primary:disabled{ opacity:0.45; cursor:not-allowed; }
+  .btn.leaf{ background:var(--leaf); color:var(--paper); border-color:var(--leaf-dark); }
+  .btn.steel{ background:var(--steel); color:var(--paper); border-color:var(--steel-dark); }
+  .btn.mustard{ background:var(--mustard); color:var(--ink); border-color:var(--mustard-dark); }
+
+  /* ---------- Layout ---------- */
+  .wrap{ max-width:980px; margin:0 auto; padding:26px 18px 80px; }
+  .center-wrap{ max-width:420px; margin:60px auto; padding:0 18px; }
+
+  .card{
+    background:#fffaf0;
+    border:2px solid var(--ink);
+    border-radius:14px;
+    box-shadow: var(--shadow);
+    padding:22px;
+  }
+  .card + .card{ margin-top:16px; }
+
+  .eyebrow{
+    text-transform:uppercase; letter-spacing:0.16em; font-size:11px;
+    color:var(--brick); font-weight:700; margin-bottom:6px;
+  }
+  .cat-header{
+    text-transform:uppercase; letter-spacing:0.12em; font-size:12.5px;
+    color:var(--ink); font-weight:700; margin:22px 0 10px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .cat-header:first-child{ margin-top:0; }
+  .cat-header::after{ content:""; flex:1; height:2px; background:var(--line); }
+
+  input[type=text], input[type=password], input[type=number]{
+    width:100%; padding:11px 12px; font-size:15px;
+    border:2px solid var(--ink); border-radius:8px;
+    background:var(--paper); font-family:'Inter',sans-serif; color:var(--ink);
+  }
+  label{ display:block; font-size:12.5px; font-weight:600; margin:12px 0 5px; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-soft); }
+  .field:first-child label{ margin-top:0; }
+
+  /* ---------- Landing role select ---------- */
+  .role-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:26px; }
+  @media (max-width:700px){ .role-grid{ grid-template-columns:1fr; } }
+  .role-card{
+    background:#fffaf0; border:2px solid var(--ink); border-radius:16px; padding:24px 18px;
+    text-align:center; cursor:pointer; box-shadow:var(--shadow);
+    transition: transform .1s ease;
+  }
+  .role-card:hover{ transform:translateY(-3px); }
+  .role-card .icon{ font-size:34px; }
+  .role-card h3{ margin:10px 0 4px; }
+  .role-card p{ font-size:13px; color:var(--ink-soft); margin:0; }
+
+  /* ---------- Menu ---------- */
+  .menu-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  @media (max-width:640px){ .menu-grid{ grid-template-columns:1fr; } }
+  .item-card{
+    background:#fffaf0; border:2px solid var(--ink); border-radius:12px; padding:16px;
+    display:flex; flex-direction:column; gap:8px; box-shadow:var(--shadow);
+  }
+  .item-card .top-row{ display:flex; justify-content:space-between; align-items:flex-start; }
+  .item-card h3{ margin:0; font-size:17px; }
+  .price{ font-family:'IBM Plex Mono',monospace; font-weight:600; color:var(--brick); font-size:15px; }
+  .meta{ font-size:11.5px; color:var(--ink-soft); }
+  .stock-warning{ color:var(--brick); font-weight:700; }
+  .qty-row{ display:flex; align-items:center; gap:10px; margin-top:auto; }
+  .qty-btn{
+    width:30px;height:30px;border-radius:50%; border:2px solid var(--ink); background:var(--paper);
+    font-weight:700; cursor:pointer; font-size:16px; line-height:1;
+  }
+  .qty-num{ font-family:'IBM Plex Mono',monospace; font-weight:700; min-width:22px; text-align:center; }
+
+  .cart-bar{
+    position:sticky; bottom:14px; margin-top:20px;
+    background:var(--ink); color:var(--paper);
+    border-radius:14px; padding:14px 18px;
+    display:flex; align-items:center; justify-content:space-between;
+    box-shadow:0 8px 22px rgba(0,0,0,0.25);
+  }
+  .cart-bar b{ font-family:'IBM Plex Mono',monospace; }
+
+  /* ---------- Cart / slots ---------- */
+  .cart-line{ display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px dashed var(--line); }
+  .cart-line:last-child{ border-bottom:none; }
+  .slot-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:6px;}
+  @media (max-width:520px){ .slot-grid{ grid-template-columns:repeat(2,1fr); } }
+  .slot-chip{
+    border:2px solid var(--ink); border-radius:10px; padding:10px 6px; text-align:center; cursor:pointer;
+    background:var(--paper); font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:14px;
+  }
+  .slot-chip.selected{ background:var(--leaf); color:var(--paper); border-color:var(--leaf-dark); }
+  .slot-chip.full{ opacity:0.55; }
+  .slot-chip small{ display:block; font-family:'Inter',sans-serif; font-weight:600; font-size:10px; margin-top:3px; letter-spacing:0.03em; }
+  .rec-chip{
+    display:inline-flex; align-items:center; gap:8px; border:2px dashed var(--brick); border-radius:999px;
+    padding:6px 12px; font-size:13px; margin:4px 6px 0 0; background:#fff3e2; cursor:pointer;
+  }
+
+  /* ---------- Payment ---------- */
+  .pay-option{
+    display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+    padding:14px 16px; margin-bottom:10px; font-size:15px;
+  }
+  .pay-option .pay-icon{ font-size:22px; }
+  .pay-option .pay-text{ display:flex; flex-direction:column; gap:2px; }
+  .pay-option .pay-text small{ font-weight:500; opacity:0.85; font-size:11.5px; text-transform:none; letter-spacing:0; }
+
+  /* ---------- Token chit (signature element) ---------- */
+  .chit-wrap{ display:flex; justify-content:center; margin-top:10px; }
+  .chit{
+    position:relative; width:100%; max-width:340px;
+    background:#fffdf6;
+    border:2.5px solid var(--ink);
+    border-radius:6px;
+    padding:26px 22px 22px;
+    text-align:center;
+    box-shadow:0 10px 0 rgba(42,32,25,0.10);
+  }
+  .chit::before, .chit::after{
+    content:""; position:absolute; top:50%; width:22px; height:22px;
+    background:var(--paper); border:2.5px solid var(--ink); border-radius:50%;
+    transform:translateY(-50%);
+  }
+  .chit::before{ left:-13px; }
+  .chit::after{ right:-13px; }
+  .chit .hole{
+    position:absolute; top:-13px; left:50%; transform:translateX(-50%);
+    width:16px; height:16px; border-radius:50%; background:var(--paper); border:2.5px solid var(--ink);
+  }
+  .chit .tok-label{ text-transform:uppercase; letter-spacing:0.18em; font-size:11px; font-weight:700; color:var(--brick); }
+  .chit .tok-num{ font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:46px; margin:6px 0 10px; letter-spacing:0.02em; }
+  .chit .perf{ border-top:2px dashed var(--line); margin:14px 0; }
+  .chit .row{ display:flex; justify-content:space-between; font-size:13px; padding:4px 0; }
+  .chit .row b{ font-family:'IBM Plex Mono',monospace; }
+
+  .status-track{ display:flex; justify-content:space-between; margin:22px 0 6px; position:relative; }
+  .status-track::before{
+    content:""; position:absolute; top:13px; left:5%; right:5%; height:3px; background:var(--line); z-index:0;
+  }
+  .status-step{ position:relative; z-index:1; text-align:center; flex:1; }
+  .status-dot{
+    width:26px;height:26px;border-radius:50%; margin:0 auto 6px; border:3px solid var(--line); background:var(--paper);
+  }
+  .status-step.done .status-dot{ background:var(--leaf); border-color:var(--leaf-dark); }
+  .status-step.current .status-dot{ background:var(--mustard); border-color:var(--mustard-dark); }
+  .status-step span{ font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.03em; color:var(--ink-soft); }
+  .status-step.done span, .status-step.current span{ color:var(--ink); }
+
+  .banner{
+    margin-top:16px; padding:12px 14px; border-radius:10px; border:2px solid var(--ink);
+    font-weight:600; font-size:14px; display:flex; gap:8px; align-items:center;
+  }
+  .banner.ready{ background:var(--leaf); color:var(--paper); border-color:var(--leaf-dark); }
+  .banner.wait{ background:var(--paper-dark); }
+
+  /* ---------- Vendor ---------- */
+  .order-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+  .order-chit{
+    background:#fffaf0; border:2px solid var(--ink); border-radius:12px; padding:14px;
+    box-shadow:var(--shadow);
+  }
+  .order-chit .tok{ font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:20px; }
+  .order-chit .st{
+    display:inline-block; margin-top:4px; padding:2px 10px; border-radius:999px; font-size:11px; font-weight:700;
+    text-transform:uppercase; letter-spacing:0.04em; border:1.5px solid var(--ink);
+  }
+  .st.Pending{ background:var(--paper-dark); }
+  .st.Preparing{ background:var(--mustard); }
+  .st.Ready{ background:var(--leaf); color:#fff; }
+  .st.Delivered{ background:var(--steel); color:#fff; }
+  .pay-tag{
+    display:inline-block; margin-top:6px; margin-left:6px; padding:2px 9px; border-radius:999px; font-size:10.5px; font-weight:700;
+    border:1.5px solid var(--ink); background:var(--paper);
+  }
+  .order-chit ul{ margin:10px 0; padding-left:18px; font-size:13px; }
+  .order-chit .foot{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+
+  /* ---------- Admin ---------- */
+  .stat-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  @media (max-width:700px){ .stat-grid{ grid-template-columns:repeat(2,1fr); } }
+  .stat-card{
+    background:#fffaf0; border:2px solid var(--ink); border-radius:12px; padding:16px; text-align:center; box-shadow:var(--shadow);
+  }
+  .stat-card .num{ font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:28px; color:var(--brick); }
+  .stat-card .lbl{ font-size:11.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); font-weight:700; margin-top:2px; }
+
+  .bar-row{ display:flex; align-items:center; gap:10px; margin:9px 0; }
+  .bar-row .lab{ width:150px; font-size:13px; font-weight:600; flex-shrink:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar-track{ flex:1; background:var(--paper-dark); border-radius:6px; height:16px; overflow:hidden; border:1.5px solid var(--ink); }
+  .bar-fill{ height:100%; background:var(--brick); }
+  .bar-fill.leaf{ background:var(--leaf); }
+  .bar-fill.mustard{ background:var(--mustard); }
+  .bar-row .val{ width:34px; text-align:right; font-family:'IBM Plex Mono',monospace; font-size:12.5px; font-weight:700; }
+
+  .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:760px){ .two-col{ grid-template-columns:1fr; } }
+
+  .alert-row{ display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px dashed var(--line); font-size:13.5px; }
+  .alert-row:last-child{ border-bottom:none; }
+  .tag{ padding:2px 9px; border-radius:999px; font-size:11px; font-weight:700; border:1.5px solid var(--ink); }
+  .tag.low{ background:var(--brick); color:#fff; }
+  .tag.ok{ background:var(--leaf); color:#fff; }
+
+  .empty{ text-align:center; padding:40px 20px; color:var(--ink-soft); }
+  .backlink{ display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer; color:var(--ink-soft); margin-bottom:10px;}
+  .backlink:hover{ text-decoration:underline; }
+  .divider-note{ font-size:12px; color:var(--ink-soft); margin-top:6px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ======================= PICKUP SLOT GENERATION ======================= */
+// Builds a list of pickup slots at a fixed interval between a start and end time.
+function generateSlots(startMinutes, endMinutes, stepMinutes){
+  const out = [];
+  for(let m = startMinutes; m <= endMinutes; m += stepMinutes){
+    const h24 = Math.floor(m / 60);
+    const min = m % 60;
+    const period = h24 >= 12 ? 'PM' : 'AM';
+    let h12 = h24 % 12; if(h12 === 0) h12 = 12;
+    out.push(`${h12}:${String(min).padStart(2,'0')} ${period}`);
+  }
+  return out;
+}
+const SLOT_START = 12 * 60 + 30; // 12:30 PM
+const SLOT_END   = 20 * 60 + 30; // 8:30 PM
+const SLOT_STEP   = 15;          // minutes between slots
+
+/* ======================= IN-MEMORY "DATABASE" ======================= */
+const DB = {
+  tokenCounter: 100,
+  slotCapacity: 4,
+  slots: generateSlots(SLOT_START, SLOT_END, SLOT_STEP),
+  recommendations: {
+    veg_classic_burger: 'water_bottle',
+    hakka_noodles: 'chilli_paneer',
+    farm_house_pizza: 'garlic_naan',
+    paneer_butter_masala_full: 'butter_naan',
+    chola_bhatura: 'paneer_kulcha',
+    veg_steam_momo: 'chilli_paneer',
+    loaded_sandwich: 'water_bottle',
+    dal_fry_full: 'jeera_rice_full'
+  },
+  // Mayuri's Menu
+  menu: [
+    { id:'paneer_masala_tikka',       name:'Paneer Masala Tikka',            price:180, stock:25,  prepTime:12, cat:'Tandoor Snacks' },
+    { id:'soya_masala_tikka',         name:'Soya Masala Tikka',              price:160, stock:25,  prepTime:12, cat:'Tandoor Snacks' },
+    { id:'soya_malai_tikka',          name:'Soya Malai Tikka',               price:160, stock:22,  prepTime:12, cat:'Tandoor Snacks' },
+
+    { id:'paneer_butter_masala_half', name:'Paneer Butter Masala (Half)',    price:150, stock:20,  prepTime:15, cat:'Paneer Curry' },
+    { id:'paneer_butter_masala_full', name:'Paneer Butter Masala (Full)',    price:220, stock:18,  prepTime:15, cat:'Paneer Curry' },
+    { id:'kadai_paneer_half',         name:'Kadai Paneer (Half)',            price:170, stock:18,  prepTime:15, cat:'Paneer Curry' },
+    { id:'kadai_paneer_full',         name:'Kadai Paneer (Full)',            price:250, stock:14,  prepTime:15, cat:'Paneer Curry' },
+    { id:'paneer_tikka_masala_half',  name:'Paneer Tikka Masala (Half)',     price:190, stock:16,  prepTime:15, cat:'Paneer Curry' },
+    { id:'paneer_tikka_masala_full',  name:'Paneer Tikka Masala (Full)',     price:280, stock:12,  prepTime:15, cat:'Paneer Curry' },
+    { id:'paneer_lababdar_half',      name:'Paneer Lababdar (Half)',         price:170, stock:15,  prepTime:15, cat:'Paneer Curry' },
+    { id:'paneer_lababdar_full',      name:'Paneer Lababdar (Full)',         price:250, stock:9,   prepTime:15, cat:'Paneer Curry' },
+
+    { id:'dal_fry_half',              name:'Dal Fry (Half)',                 price:110, stock:30,  prepTime:10, cat:'Dal & Rice' },
+    { id:'dal_fry_full',              name:'Dal Fry (Full)',                 price:150, stock:25,  prepTime:10, cat:'Dal & Rice' },
+    { id:'dal_tadka_half',            name:'Dal Tadka (Half)',               price:120, stock:28,  prepTime:10, cat:'Dal & Rice' },
+    { id:'dal_tadka_full',            name:'Dal Tadka (Full)',               price:180, stock:22,  prepTime:10, cat:'Dal & Rice' },
+    { id:'jeera_rice_half',           name:'Jeera Rice (Half)',              price:90,  stock:30,  prepTime:8,  cat:'Dal & Rice' },
+    { id:'jeera_rice_full',           name:'Jeera Rice (Full)',              price:120, stock:26,  prepTime:8,  cat:'Dal & Rice' },
+    { id:'plain_rice_half',           name:'Plain Rice (Half)',              price:70,  stock:30,  prepTime:8,  cat:'Dal & Rice' },
+    { id:'plain_rice_full',           name:'Plain Rice (Full)',              price:100, stock:28,  prepTime:8,  cat:'Dal & Rice' },
+    { id:'mutter_rice_half',          name:'Mutter Rice (Half)',             price:110, stock:24,  prepTime:8,  cat:'Dal & Rice' },
+    { id:'mutter_rice_full',          name:'Mutter Rice (Full)',             price:150, stock:20,  prepTime:8,  cat:'Dal & Rice' },
+    { id:'veg_pulao_half',            name:'Veg Pulao (Half)',               price:130, stock:22,  prepTime:10, cat:'Dal & Rice' },
+    { id:'veg_pulao_full',            name:'Veg Pulao (Full)',               price:180, stock:18,  prepTime:10, cat:'Dal & Rice' },
+
+    { id:'tandoori_roti',             name:'Tandoori Roti',                  price:30,  stock:60,  prepTime:5,  cat:'Breads' },
+    { id:'butter_tandoori_roti',      name:'Butter Tandoori Roti',           price:35,  stock:55,  prepTime:5,  cat:'Breads' },
+    { id:'naan',                      name:'Naan',                           price:40,  stock:55,  prepTime:5,  cat:'Breads' },
+    { id:'butter_naan',               name:'Butter Naan',                    price:45,  stock:50,  prepTime:5,  cat:'Breads' },
+    { id:'garlic_naan',               name:'Garlic Naan',                    price:50,  stock:45,  prepTime:6,  cat:'Breads' },
+    { id:'butter_kulcha',             name:'Butter Kulcha',                  price:50,  stock:40,  prepTime:6,  cat:'Breads' },
+    { id:'stuffed_kulcha',            name:'Stuffed Kulcha',                 price:50,  stock:35,  prepTime:7,  cat:'Breads' },
+    { id:'paratha_curd',              name:'Paratha with Curd',              price:120, stock:20,  prepTime:8,  cat:'Breads' },
+
+    { id:'water_bottle',              name:'Water Bottle (MRP)',             price:20,  stock:100, prepTime:1,  cat:'Beverage' },
+
+    { id:'veg_noodles',               name:'Veg Noodles',                    price:110, stock:25,  prepTime:10, cat:'Chinese' },
+    { id:'hakka_noodles',             name:'Hakka Noodles',                  price:130, stock:11,  prepTime:10, cat:'Chinese' },
+    { id:'veg_schezwan_noodles',      name:'Veg Schezwan Noodles',           price:130, stock:20,  prepTime:10, cat:'Chinese' },
+    { id:'chilli_paneer',             name:'Chilli Paneer',                  price:160, stock:18,  prepTime:12, cat:'Chinese' },
+    { id:'veg_manchurian',            name:'Veg Manchurian',                 price:100, stock:20,  prepTime:10, cat:'Chinese' },
+
+    { id:'arrabbiata_pasta',          name:'Arrabbiata Pasta (Red)',         price:160, stock:16,  prepTime:12, cat:'Pasta' },
+    { id:'alfredo_pasta',             name:'Alfredo Pasta (White)',          price:170, stock:16,  prepTime:12, cat:'Pasta' },
+
+    { id:'farm_house_pizza',          name:'Farm House Pizza',               price:160, stock:14,  prepTime:15, cat:'Pizza' },
+    { id:'cheese_corn_pizza',         name:'Cheese Corn Pizza',              price:170, stock:14,  prepTime:15, cat:'Pizza' },
+    { id:'tandoori_paneer_pizza',     name:'Tandoori Paneer Pizza',          price:190, stock:7,   prepTime:15, cat:'Pizza' },
+
+    { id:'loaded_sandwich',           name:'Loaded Sandwich',                price:110, stock:20,  prepTime:8,  cat:'Sandwich' },
+    { id:'corn_paneer_sandwich',      name:'Corn Paneer Tikka Sandwich',     price:130, stock:18,  prepTime:8,  cat:'Sandwich' },
+
+    { id:'veg_classic_burger',        name:'Veg Classic Burger',             price:80,  stock:25,  prepTime:6,  cat:'Fast Food' },
+
+    { id:'veg_steam_momo',            name:'Veg Steam Momo',                 price:100, stock:22,  prepTime:10, cat:'Momos' },
+    { id:'veg_fried_momo',            name:'Veg Fried Momo',                 price:120, stock:20,  prepTime:10, cat:'Momos' },
+    { id:'paneer_steam_momo',         name:'Paneer Steam Momo',              price:120, stock:18,  prepTime:10, cat:'Momos' },
+    { id:'paneer_fried_momo',         name:'Paneer Fried Momo',              price:130, stock:16,  prepTime:10, cat:'Momos' },
+    { id:'kurkure_momo',              name:'Kurkure Momo',                   price:150, stock:6,   prepTime:12, cat:'Momos' },
+    { id:'veg_kothe',                 name:'Veg Kothe',                      price:130, stock:14,  prepTime:10, cat:'Momos' },
+
+    { id:'soya_protein_roll',         name:'Soya Protein Roll',              price:100, stock:20,  prepTime:7,  cat:'Rolls' },
+    { id:'paneer_makhani_roll',       name:'Paneer Makhani Roll',            price:140, stock:18,  prepTime:7,  cat:'Rolls' },
+
+    { id:'chola_kulcha',              name:'Chola Kulcha',                   price:180, stock:20,  prepTime:10, cat:'Kulcha & Bhatura' },
+    { id:'paneer_kulcha',             name:'Paneer Kulcha',                  price:200, stock:10,  prepTime:10, cat:'Kulcha & Bhatura' },
+    { id:'chola_bhatura',             name:'Chola Bhatura',                  price:160, stock:22,  prepTime:10, cat:'Kulcha & Bhatura' },
+  ],
+  // last 7 days of Veg Classic Burger orders, used for the simple demand-prediction feature
+  demandHistory: { veg_classic_burger: [50, 55, 58, 60, 63, 68, 70] },
+  orders: [] // {token, student, items:[{id,name,qty,prepTime}], slot, status, placedAt, estWait, paymentMethod}
+};
+
+/* ======================= SHARED ORDER SYNC ======================= */
+// Orders (and the token counter) are kept in shared storage so that a
+// status change made on the Vendor dashboard shows up on the Student's
+// tracking screen — even in a different tab/window. Falls back to
+// local-only behavior automatically if shared storage isn't available
+// (e.g. the file is opened directly outside the Claude artifact runtime).
+const STORAGE_AVAILABLE = (typeof window !== 'undefined') && !!window.storage;
+
+async function loadSharedOrders(){
+  if(!STORAGE_AVAILABLE) return;
+  try{
+    const res = await window.storage.get('craveadda-orders', true);
+    if(res && res.value){
+      const parsed = JSON.parse(res.value);
+      DB.orders = parsed.orders || [];
+      if(typeof parsed.tokenCounter === 'number') DB.tokenCounter = parsed.tokenCounter;
+    }
+  }catch(e){
+    // key doesn't exist yet (first run) — keep current in-memory DB.orders
+  }
+}
+
+async function saveSharedOrders(){
+  if(!STORAGE_AVAILABLE) return;
+  try{
+    await window.storage.set('craveadda-orders', JSON.stringify({
+      orders: DB.orders,
+      tokenCounter: DB.tokenCounter
+    }), true);
+  }catch(e){
+    console.error('Order sync failed', e);
+  }
+}
+
+/* ======================= APP STATE ======================= */
+let state = {
+  view: 'landing',
+  role: null,
+  studentName: null,
+  vendorName: null,
+  adminName: null,
+  cart: {},          // { itemId: qty }
+  selectedSlot: null,
+  paymentMethod: null,
+  lastToken: null
+};
+
+/* ======================= HELPERS ======================= */
+const $ = (sel, ctx=document) => ctx.querySelector(sel);
+const money = n => '₹' + n;
+const menuItem = id => DB.menu.find(m => m.id === id);
+
+function activeOrders(){ return DB.orders.filter(o => o.status !== 'Delivered'); }
+
+function cartList(){
+  return Object.entries(state.cart).filter(([,q]) => q > 0).map(([id,q]) => ({ item: menuItem(id), qty:q }));
+}
+function cartCount(){ return cartList().reduce((s,c)=>s+c.qty,0); }
+function cartTotal(){ return cartList().reduce((s,c)=>s+c.qty*c.item.price,0); }
+
+function groupByCategory(items){
+  const map = new Map();
+  items.forEach(it => {
+    if(!map.has(it.cat)) map.set(it.cat, []);
+    map.get(it.cat).push(it);
+  });
+  return map;
+}
+
+function queueLengthFor(itemId){
+  // number of active (not delivered) orders currently containing this item
+  return activeOrders().filter(o => o.items.some(it => it.id === itemId)).length;
+}
+
+function estimateWait(){
+  // Wait Time = Queue Length x Preparation Time, per item; combo orders take the max (parallel prep)
+  const list = cartList();
+  if(!list.length) return 0;
+  return Math.max(...list.map(c => (queueLengthFor(c.item.id) * c.item.prepTime) + c.item.prepTime));
+}
+
+function slotCount(slot){ return activeOrders().filter(o => o.slot === slot).length; }
+function slotStatus(slot){
+  const count = slotCount(slot);
+  return { count, full: count >= DB.slotCapacity };
+}
+function nextOpenSlot(fromSlot){
+  const i = DB.slots.indexOf(fromSlot);
+  for(let k=i+1;k<DB.slots.length;k++){ if(!slotStatus(DB.slots[k]).full) return DB.slots[k]; }
+  return null;
+}
+
+function statusStageIndex(status){
+  return ['Pending','Preparing','Ready','Delivered'].indexOf(status);
+}
+
+async function go(view){
+  state.view = view;
+  render();
+  window.scrollTo({top:0});
+  if(['student-track','vendor-dashboard','admin-dashboard'].includes(view)){
+    await loadSharedOrders();
+    render();
+  }
+}
+
+/* ======================= ACTIONS ======================= */
+function setRole(role){ state.role = role; go(role + '-login'); }
+
+function doStudentLogin(name, id){
+  if(!name.trim() || !id.trim()) return alert('Please enter your name and college ID.');
+  state.studentName = name.trim();
+  go('student-menu');
+}
+function doVendorLogin(name){
+  if(!name.trim()) return alert('Please enter a vendor ID.');
+  state.vendorName = name.trim();
+  go('vendor-dashboard');
+}
+function doAdminLogin(name){
+  if(!name.trim()) return alert('Please enter an admin ID.');
+  state.adminName = name.trim();
+  go('admin-dashboard');
+}
+
+function changeQty(itemId, delta){
+  const item = menuItem(itemId);
+  const current = state.cart[itemId] || 0;
+  let next = current + delta;
+  if(next < 0) next = 0;
+  const maxAllowed = item.stock;
+  if(next > maxAllowed) next = maxAllowed;
+  state.cart[itemId] = next;
+  render();
+}
+
+function selectSlot(slot){
+  state.selectedSlot = slot;
+  render();
+}
+
+function goToPayment(){
+  const list = cartList();
+  if(!list.length) return alert('Your cart is empty.');
+  if(!state.selectedSlot) return alert('Please choose a pickup slot.');
+  go('student-payment');
+}
+
+function choosePayment(method){
+  state.paymentMethod = method;
+  placeOrder();
+}
+
+async function placeOrder(){
+  const list = cartList();
+  if(!list.length) return alert('Your cart is empty.');
+  if(!state.selectedSlot) return alert('Please choose a pickup slot.');
+
+  await loadSharedOrders(); // pull the latest queue/token counter first
+
+  const wait = estimateWait();
+  DB.tokenCounter += 1;
+  const token = 'A-' + DB.tokenCounter;
+
+  DB.orders.push({
+    token,
+    student: state.studentName,
+    items: list.map(c => ({ id:c.item.id, name:c.item.name, qty:c.qty, prepTime:c.item.prepTime })),
+    slot: state.selectedSlot,
+    status: 'Pending',
+    placedAt: Date.now(),
+    estWait: wait,
+    paymentMethod: state.paymentMethod || 'counter'
+  });
+
+  // deduct stock
+  list.forEach(c => { c.item.stock = Math.max(0, c.item.stock - c.qty); });
+
+  await saveSharedOrders();
+
+  state.lastToken = token;
+  state.cart = {};
+  state.selectedSlot = null;
+  state.paymentMethod = null;
+  go('student-track');
+}
+
+async function vendorAdvance(token){
+  await loadSharedOrders(); // work from the latest queue
+  const order = DB.orders.find(o => o.token === token);
+  if(!order) return;
+  const flow = ['Pending','Preparing','Ready','Delivered'];
+  const idx = flow.indexOf(order.status);
+  if(idx < flow.length - 1) order.status = flow[idx+1];
+  await saveSharedOrders();
+  render();
+}
+
+function addRecommended(itemId){
+  changeQty(itemId, 1);
+}
+
+function logoutHome(){
+  state = { view:'landing', role:null, studentName:null, vendorName:null, adminName:null, cart:{}, selectedSlot:null, paymentMethod:null, lastToken:null };
+  render();
+}
+
+/* ======================= EVENT DELEGATION ======================= */
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-action]');
+  if(!t) return;
+  const action = t.dataset.action;
+  const id = t.dataset.id;
+
+  if(action === 'setRole') setRole(id);
+  if(action === 'go') go(id);
+  if(action === 'logout') logoutHome();
+  if(action === 'qtyPlus') changeQty(id, 1);
+  if(action === 'qtyMinus') changeQty(id, -1);
+  if(action === 'selectSlot') selectSlot(id);
+  if(action === 'goToPayment') goToPayment();
+  if(action === 'choosePayment') choosePayment(id);
+  if(action === 'addRec') addRecommended(id);
+  if(action === 'vendorAdvance') vendorAdvance(id);
+
+  if(action === 'studentLoginSubmit'){
+    const name = $('#f-name').value, cid = $('#f-id').value;
+    doStudentLogin(name, cid);
+  }
+  if(action === 'vendorLoginSubmit'){
+    doVendorLogin($('#f-vendor').value);
+  }
+  if(action === 'adminLoginSubmit'){
+    doAdminLogin($('#f-admin').value);
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter'){
+    const active = document.activeElement;
+    if(active && active.dataset && active.dataset.enter){
+      document.querySelector(`[data-action="${active.dataset.enter}"]`)?.click();
+    }
+  }
+});
+
+/* ======================= RENDER: SHARED CHROME ======================= */
+function topSign(){
+  const roleLabel = state.role ? state.role[0].toUpperCase()+state.role.slice(1) : null;
+  return `
+  <div class="topsign">
+    <div class="brand">
+      <div class="badge">🍴</div>
+      <div>
+        <h1>CraveAdda</h1>
+        <span>Pre-order · Token · Track</span>
+        <div class="cafe-tag">📍 Serving Mayuri's</div>
+      </div>
+    </div>
+    <div class="actions">
+      ${roleLabel ? `<span class="role-pill">${roleLabel}</span>` : ''}
+      ${state.role ? `<button class="btn small ghost" data-action="logout">⟵ Home</button>` : ''}
+    </div>
+  </div>`;
+}
+
+function render(){
+  const app = document.getElementById('app');
+  let body = '';
+  switch(state.view){
+    case 'landing': body = viewLanding(); break;
+    case 'student-login': body = viewStudentLogin(); break;
+    case 'student-menu': body = viewStudentMenu(); break;
+    case 'student-cart': body = viewStudentCart(); break;
+    case 'student-payment': body = viewStudentPayment(); break;
+    case 'student-track': body = viewStudentTrack(); break;
+    case 'vendor-login': body = viewVendorLogin(); break;
+    case 'vendor-dashboard': body = viewVendorDashboard(); break;
+    case 'admin-login': body = viewAdminLogin(); break;
+    case 'admin-dashboard': body = viewAdminDashboard(); break;
+    default: body = viewLanding();
+  }
+  app.innerHTML = topSign() + `<div class="wrap">${body}</div>`;
+}
+
+/* ======================= VIEW: LANDING ======================= */
+function viewLanding(){
+  return `
+    <div style="text-align:center; max-width:640px; margin:20px auto 0;">
+      <div class="eyebrow">Order Ahead, Skip The Queue</div>
+      <h2 style="font-size:30px; margin:0 0 8px;">No more 20-minute queues at Mayuri's.</h2>
+      <p style="color:var(--ink-soft); font-size:15px;">
+        Students pre-order and pick a slot, vendors manage the line from one screen,
+        and admins see demand before it happens. Pick a role to get started.
+      </p>
+    </div>
+    <div class="role-grid">
+      <div class="role-card" data-action="setRole" data-id="student">
+        <div class="icon">🎓</div>
+        <h3>Student</h3>
+        <p>Browse the menu, order ahead, pick a pickup slot, pay, and track your token.</p>
+      </div>
+      <div class="role-card" data-action="setRole" data-id="vendor">
+        <div class="icon">🧑‍🍳</div>
+        <h3>Vendor</h3>
+        <p>See incoming orders live and move them through Preparing → Ready → Delivered.</p>
+      </div>
+      <div class="role-card" data-action="setRole" data-id="admin">
+        <div class="icon">📊</div>
+        <h3>Admin</h3>
+        <p>Track total orders, popular items, peak hours &amp; stock — with simple demand prediction.</p>
+      </div>
+    </div>
+  `;
+}
+
+/* ======================= VIEW: STUDENT LOGIN ======================= */
+function viewStudentLogin(){
+  return `
+    <div class="backlink" data-action="go" data-id="landing">⟵ Back</div>
+    <div class="center-wrap" style="margin-top:10px;">
+      <div class="card">
+        <div class="eyebrow">Student Login</div>
+        <h2 style="margin:0 0 4px;">Welcome back 👋</h2>
+        <p style="color:var(--ink-soft); font-size:13.5px; margin-top:0;">Enter your details to continue.</p>
+        <div class="field">
+          <label>Full Name</label>
+          <input id="f-name" type="text" placeholder="e.g. Aditi Sharma" data-enter="studentLoginSubmit"/>
+        </div>
+        <div class="field">
+          <label>College ID</label>
+          <input id="f-id" type="text" placeholder="e.g. CS2027-114" data-enter="studentLoginSubmit"/>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" placeholder="••••••••" data-enter="studentLoginSubmit"/>
+        </div>
+        <button class="btn primary" style="width:100%; margin-top:16px;" data-action="studentLoginSubmit">Login</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ======================= VIEW: STUDENT MENU ======================= */
+function viewStudentMenu(){
+  const groups = groupByCategory(DB.menu);
+  let sections = '';
+  groups.forEach((list, cat) => {
+    const cards = list.map(item => {
+      const qty = state.cart[item.id] || 0;
+      const low = item.stock <= 10;
+      return `
+        <div class="item-card">
+          <div class="top-row">
+            <div>
+              <h3>${item.name}</h3>
+              <div class="meta">Prep ~${item.prepTime} min</div>
+            </div>
+            <div class="price">${money(item.price)}</div>
+          </div>
+          <div class="meta ${low ? 'stock-warning' : ''}">${item.stock <= 0 ? 'Sold out' : (low ? `Only ${item.stock} left!` : item.stock + ' available')}</div>
+          <div class="qty-row">
+            <button class="qty-btn" data-action="qtyMinus" data-id="${item.id}" ${qty<=0?'disabled':''}>–</button>
+            <div class="qty-num">${qty}</div>
+            <button class="qty-btn" data-action="qtyPlus" data-id="${item.id}" ${item.stock<=0?'disabled':''}>+</button>
+            ${qty>0 ? `<span style="margin-left:auto; font-size:12px; color:var(--ink-soft);">${money(qty*item.price)}</span>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+    sections += `<div class="cat-header">${cat}</div><div class="menu-grid">${cards}</div>`;
+  });
+
+  return `
+    <div class="eyebrow">Mayuri's Menu</div>
+    <h2 style="margin:0 0 4px;">Hi ${state.studentName}, what are you craving?</h2>
+    ${sections}
+    <div class="cart-bar">
+      <div>🛒 <b>${cartCount()}</b> item${cartCount()===1?'':'s'} · <b>${money(cartTotal())}</b></div>
+      <button class="btn mustard" data-action="go" data-id="student-cart" ${cartCount()===0?'disabled':''}>View Cart →</button>
+    </div>
+  `;
+}
+
+/* ======================= VIEW: STUDENT CART ======================= */
+function viewStudentCart(){
+  const list = cartList();
+  if(!list.length){
+    return `
+      <div class="backlink" data-action="go" data-id="student-menu">⟵ Back to menu</div>
+      <div class="card empty">
+        <h3>Your cart is empty</h3>
+        <p>Head back to the menu to add something tasty.</p>
+        <button class="btn primary" data-action="go" data-id="student-menu">Browse Menu</button>
+      </div>
+    `;
+  }
+
+  const lines = list.map(c => `
+    <div class="cart-line">
+      <div>
+        <b>${c.item.name}</b>
+        <div class="meta">Qty ${c.qty} × ${money(c.item.price)}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="qty-btn" data-action="qtyMinus" data-id="${c.item.id}">–</button>
+        <span class="qty-num">${c.qty}</span>
+        <button class="qty-btn" data-action="qtyPlus" data-id="${c.item.id}">+</button>
+      </div>
+    </div>
+  `).join('');
+
+  // smart recommendations: suggest items not already in cart
+  const recSet = new Set();
+  list.forEach(c => { const r = DB.recommendations[c.item.id]; if(r && !state.cart[r]) recSet.add(r); });
+  const recChips = [...recSet].map(rid => {
+    const it = menuItem(rid);
+    return `<span class="rec-chip" data-action="addRec" data-id="${rid}">+ ${it.name} <span class="meta">${money(it.price)}</span></span>`;
+  }).join('');
+
+  const slots = DB.slots.map(slot => {
+    const st = slotStatus(slot);
+    const selected = state.selectedSlot === slot;
+    return `
+      <div class="slot-chip ${selected?'selected':''} ${st.full?'full':''}" data-action="selectSlot" data-id="${slot}">
+        ${slot}
+        <small>${st.full ? 'Nearly Full' : st.count + '/' + DB.slotCapacity}</small>
+      </div>
+    `;
+  }).join('');
+
+  const chosenFull = state.selectedSlot && slotStatus(state.selectedSlot).full;
+  const suggestion = chosenFull ? nextOpenSlot(state.selectedSlot) : null;
+
+  return `
+    <div class="backlink" data-action="go" data-id="student-menu">⟵ Back to menu</div>
+    <div class="eyebrow">Your Cart</div>
+    <h2 style="margin:0 0 12px;">Review &amp; choose a pickup slot</h2>
+
+    <div class="card">
+      ${lines}
+      <div class="cart-line" style="border-top:2px solid var(--ink); margin-top:6px; padding-top:12px;">
+        <b>Total</b><b class="mono">${money(cartTotal())}</b>
+      </div>
+      ${recChips ? `<div style="margin-top:12px;"><div class="meta" style="margin-bottom:4px;">People also ordered</div>${recChips}</div>` : ''}
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Pickup Slot</div>
+      <div class="slot-grid">${slots}</div>
+      ${chosenFull ? `
+        <div class="banner wait" style="margin-top:14px;">
+          ⚠️ ${state.selectedSlot} is nearly full.
+          ${suggestion ? `Try <b>${suggestion}</b> instead — it has room.` : 'All later slots are also full — please pick an earlier one.'}
+        </div>` : ''}
+      <div class="divider-note">Estimated wait if you order now: <b>${estimateWait()} min</b> (queue ahead × prep time)</div>
+      <button class="btn primary" style="width:100%; margin-top:16px; font-size:15px;" data-action="goToPayment">Proceed to Payment →</button>
+    </div>
+  `;
+}
+
+/* ======================= VIEW: STUDENT PAYMENT ======================= */
+function viewStudentPayment(){
+  const list = cartList();
+  return `
+    <div class="backlink" data-action="go" data-id="student-cart">⟵ Back to cart</div>
+    <div class="eyebrow">Payment</div>
+    <h2 style="margin:0 0 12px;">How would you like to pay?</h2>
+    <div class="card" style="max-width:440px; margin:0 auto;">
+      <div class="cart-line" style="border-top:none; padding-top:0;">
+        <b>Total to pay</b><b class="mono">${money(cartTotal())}</b>
+      </div>
+      <div class="meta" style="margin-bottom:16px;">${list.length} item${list.length===1?'':'s'} · Pickup slot ${state.selectedSlot}</div>
+
+      <button class="btn primary pay-option" data-action="choosePayment" data-id="online">
+        <span class="pay-icon">💳</span>
+        <span class="pay-text">Pay Online<small>UPI / Card — confirm now</small></span>
+      </button>
+      <button class="btn steel pay-option" style="margin-bottom:0;" data-action="choosePayment" data-id="counter">
+        <span class="pay-icon">💵</span>
+        <span class="pay-text">Pay at Counter<small>Pay in cash when you collect your order</small></span>
+      </button>
+
+      <div class="divider-note" style="margin-top:14px; text-align:center;">This is a demo — Pay Online just marks the order as paid, no real transaction happens.</div>
+    </div>
+  `;
+}
+
+/* ======================= VIEW: STUDENT TRACK (TOKEN) ======================= */
+function viewStudentTrack(){
+  const order = DB.orders.find(o => o.token === state.lastToken) || [...DB.orders].reverse().find(o => o.student === state.studentName);
+  if(!order){
+    return `<div class="card empty"><h3>No active order</h3><p>Place an order to get your token.</p><button class="btn primary" data-action="go" data-id="student-menu">Browse Menu</button></div>`;
+  }
+  const stageIdx = statusStageIndex(order.status);
+  const stages = ['Order Placed','Preparing','Ready','Collect Now'];
+  const payLabel = order.paymentMethod === 'online' ? '💳 Paid Online' : '💵 Pay at Counter';
+
+  return `
+    <div class="backlink" data-action="go" data-id="student-menu">⟵ Order more</div>
+    <div class="eyebrow" style="text-align:center;">Order Successful</div>
+    <div class="chit-wrap">
+      <div class="chit">
+        <div class="hole"></div>
+        <div class="tok-label">Your Token</div>
+        <div class="tok-num">${order.token}</div>
+        <div class="row"><span>Estimated Wait</span><b>${order.estWait} min</b></div>
+        <div class="row"><span>Pickup Slot</span><b>${order.slot}</b></div>
+        <div class="row"><span>Payment</span><b>${payLabel}</b></div>
+        <div class="perf"></div>
+        <div class="row"><span>Status</span><b>${order.status}</b></div>
+        ${order.items.map(it => `<div class="row"><span>${it.name} × ${it.qty}</span></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card" style="max-width:420px; margin:18px auto 0;">
+      <div class="status-track">
+        ${stages.map((s,i)=>`
+          <div class="status-step ${i<stageIdx?'done':''} ${i===stageIdx?'current':''}">
+            <div class="status-dot"></div>
+            <span>${s}</span>
+          </div>
+        `).join('')}
+      </div>
+      ${order.status === 'Ready'
+        ? `<div class="banner ready">🔔 Ready for pickup — please collect your order at the counter!</div>`
+        : `<div class="banner wait">You'll get notified as your order moves: Order Accepted → Preparing → Ready → Collect Now.</div>`}
+    </div>
+  `;
+}
+
+/* ======================= VIEW: VENDOR LOGIN ======================= */
+function viewVendorLogin(){
+  return `
+    <div class="backlink" data-action="go" data-id="landing">⟵ Back</div>
+    <div class="center-wrap" style="margin-top:10px;">
+      <div class="card">
+        <div class="eyebrow">Vendor Login</div>
+        <h2 style="margin:0 0 4px;">Counter Staff Access</h2>
+        <div class="field">
+          <label>Vendor ID</label>
+          <input id="f-vendor" type="text" placeholder="e.g. Mayuri-Counter-1" data-enter="vendorLoginSubmit"/>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" placeholder="••••••••" data-enter="vendorLoginSubmit"/>
+        </div>
+        <button class="btn primary" style="width:100%; margin-top:16px;" data-action="vendorLoginSubmit">Login</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ======================= VIEW: VENDOR DASHBOARD ======================= */
+function viewVendorDashboard(){
+  const orders = [...DB.orders].filter(o => o.status !== 'Delivered').sort((a,b)=>a.placedAt-b.placedAt);
+  const delivered = DB.orders.filter(o => o.status === 'Delivered');
+
+  const cards = orders.map(o => {
+    const nextLabel = { Pending:'Accept Order', Preparing:'Mark Ready', Ready:'Mark Delivered' }[o.status];
+    const payTag = o.paymentMethod === 'online' ? '💳 Paid Online' : '💵 Pay at Counter';
+    return `
+      <div class="order-chit">
+        <div class="tok">${o.token}</div>
+        <div class="st ${o.status}">${o.status}</div>
+        <span class="pay-tag">${payTag}</span>
+        <div class="meta" style="margin-top:6px;">${o.student} · Slot ${o.slot}</div>
+        <ul>${o.items.map(it => `<li>${it.name} × ${it.qty}</li>`).join('')}</ul>
+        <div class="foot">
+          ${nextLabel ? `<button class="btn small ${o.status==='Ready'?'steel':'leaf'}" data-action="vendorAdvance" data-id="${o.token}">${nextLabel}</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="eyebrow">Vendor Dashboard</div>
+    <h2 style="margin:0 0 4px;">Today's Orders</h2>
+    <p class="divider-note" style="margin-bottom:16px;">${orders.length} active · ${delivered.length} delivered today</p>
+    ${orders.length ? `<div class="order-grid">${cards}</div>` : `<div class="card empty"><h3>No active orders</h3><p>New student orders will show up here automatically.</p></div>`}
+  `;
+}
+
+/* ======================= VIEW: ADMIN LOGIN ======================= */
+function viewAdminLogin(){
+  return `
+    <div class="backlink" data-action="go" data-id="landing">⟵ Back</div>
+    <div class="center-wrap" style="margin-top:10px;">
+      <div class="card">
+        <div class="eyebrow">Admin Login</div>
+        <h2 style="margin:0 0 4px;">Canteen Management</h2>
+        <div class="field">
+          <label>Admin ID</label>
+          <input id="f-admin" type="text" placeholder="e.g. admin" data-enter="adminLoginSubmit"/>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" placeholder="••••••••" data-enter="adminLoginSubmit"/>
+        </div>
+        <button class="btn primary" style="width:100%; margin-top:16px;" data-action="adminLoginSubmit">Login</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ======================= VIEW: ADMIN DASHBOARD ======================= */
+function viewAdminDashboard(){
+  const orders = DB.orders;
+  const total = orders.length;
+  const avgWait = total ? Math.round(orders.reduce((s,o)=>s+o.estWait,0)/total) : 0;
+  const onlinePaid = orders.filter(o=>o.paymentMethod==='online').length;
+  const counterPaid = total - onlinePaid;
+
+  // popular items
+  const tally = {};
+  orders.forEach(o => o.items.forEach(it => { tally[it.name] = (tally[it.name]||0) + it.qty; }));
+  const popular = Object.entries(tally).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const popMax = popular.length ? popular[0][1] : 1;
+
+  // peak hour (by slot)
+  const slotTally = {};
+  orders.forEach(o => { slotTally[o.slot] = (slotTally[o.slot]||0) + 1; });
+  const slotSorted = Object.entries(slotTally).sort((a,b)=>b[1]-a[1]);
+  const peakHour = slotSorted.length ? slotSorted[0][0] : '—';
+  const slotMax = slotSorted.length ? slotSorted[0][1] : 1;
+
+  // demand prediction (veg classic burger, simple trend)
+  const hist = DB.demandHistory.veg_classic_burger;
+  const deltas = hist.slice(1).map((v,i)=>v-hist[i]);
+  const avgDelta = Math.round(deltas.reduce((a,b)=>a+b,0)/deltas.length);
+  const predicted = hist[hist.length-1] + Math.max(avgDelta,3);
+  const histMax = Math.max(...hist, predicted);
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+  // stock alerts
+  const lowStock = DB.menu.filter(m => m.stock <= 12).sort((a,b)=>a.stock-b.stock);
+
+  return `
+    <div class="eyebrow">Admin Dashboard</div>
+    <h2 style="margin:0 0 16px;">Live Canteen Overview — Mayuri's</h2>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="num">${total}</div><div class="lbl">Total Orders</div></div>
+      <div class="stat-card"><div class="num">${avgWait}m</div><div class="lbl">Average Wait</div></div>
+      <div class="stat-card"><div class="num">${peakHour}</div><div class="lbl">Peak Hour</div></div>
+      <div class="stat-card"><div class="num">${onlinePaid}/${counterPaid}</div><div class="lbl">Online / Counter</div></div>
+    </div>
+
+    <div class="two-col" style="margin-top:16px;">
+      <div class="card">
+        <div class="eyebrow">Popular Items</div>
+        ${popular.length ? popular.map(([name,qty]) => `
+          <div class="bar-row">
+            <div class="lab">${name}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(qty/popMax*100).toFixed(0)}%"></div></div>
+            <div class="val">${qty}</div>
+          </div>
+        `).join('') : `<p class="meta">No orders yet — place an order as a student to see this fill in.</p>`}
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">Orders by Pickup Slot</div>
+        ${slotSorted.length ? slotSorted.map(([slot,count]) => `
+          <div class="bar-row">
+            <div class="lab">${slot}</div>
+            <div class="bar-track"><div class="bar-fill mustard" style="width:${(count/slotMax*100).toFixed(0)}%"></div></div>
+            <div class="val">${count}</div>
+          </div>
+        `).join('') : `<p class="meta">No orders yet.</p>`}
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-top:16px;">
+      <div class="card">
+        <div class="eyebrow">Demand Prediction · Veg Classic Burger (AI feature)</div>
+        <div style="display:flex; align-items:flex-end; gap:6px; height:90px; margin:14px 0 4px;">
+          ${hist.map((v,i)=>`
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;">
+              <div style="width:100%; background:var(--steel); border-radius:4px 4px 0 0; height:${(v/histMax*100).toFixed(0)}%;"></div>
+              <div class="meta" style="margin-top:4px;">${days[i]}</div>
+            </div>
+          `).join('')}
+          <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;">
+            <div style="width:100%; background:var(--brick); border-radius:4px 4px 0 0; height:${(predicted/histMax*100).toFixed(0)}%;"></div>
+            <div class="meta" style="margin-top:4px; font-weight:700;">Fri*</div>
+          </div>
+        </div>
+        <div class="banner wait">📈 Predicted demand tomorrow: <b>${predicted} burgers</b> — prepare extra stock.</div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">Stock Alerts</div>
+        ${lowStock.length ? lowStock.map(m => {
+          const rate = queueLengthFor(m.id); // active orders in queue right now
+          const minutesLeft = rate > 0 ? Math.max(5, Math.round((m.stock / rate) * m.prepTime)) : null;
+          return `
+            <div class="alert-row">
+              <div><b>${m.name}</b> · ${m.stock} remaining</div>
+              <span class="tag ${m.stock<=6?'low':'ok'}">${minutesLeft ? '~'+minutesLeft+' min left' : 'Stock steady'}</span>
+            </div>
+          `;
+        }).join('') : `<p class="meta">All items comfortably stocked.</p>`}
+      </div>
+    </div>
+  `;
+}
+
+/* ======================= INIT ======================= */
+(async function init(){
+  await loadSharedOrders();
+  render();
+})();
+
+setInterval(async () => {
+  if(['student-track','vendor-dashboard','admin-dashboard'].includes(state.view)){
+    await loadSharedOrders();
+    render();
+  }
+}, 4000);
+</script>
+</body>
+</html>
